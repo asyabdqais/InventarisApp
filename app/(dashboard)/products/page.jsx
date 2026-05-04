@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import DeleteModal from "./components/DeleteModal";
 
 export default async function Home({ searchParams }) {
+  // Ambil data URL
+  const sp = await searchParams;
 
-  const sp = await searchParams; 
-
-  const search = sp? sp.search : "";
+  const search = sp?.search || "";
   const currentPage = Number(sp?.page) || 1;
   const limit = 3;
 
@@ -16,7 +16,6 @@ export default async function Home({ searchParams }) {
   ]);
 
   const totalPages = Math.ceil(totalProducts / limit);
-  
 
   return (
     <div>
@@ -28,12 +27,26 @@ export default async function Home({ searchParams }) {
         >
           + Tambah Produk
         </a>
-        <Search /> 
+        
+        {/* Fitur search terintegrasi tanpa perlu file Search.jsx baru */}
+        <form method="GET" action="/products" className="flex">
+          <input
+            type="text"
+            name="search"
+            placeholder="Cari produk..."
+            defaultValue={search}
+            className="border p-2 rounded-l focus:outline-blue-500 w-64"
+          />
+          <button type="submit" className="bg-gray-200 px-4 py-2 rounded-r hover:bg-gray-300">
+            Cari
+          </button>
+        </form>
       </div>
+
       <div className="bg-white p-6 rounded-lg shadow-lg overflow-hidden">
         <table className="w-full border-collapse">
           <thead>
-            <tr className="bg-linear-to-r from-blue-600 to-blue-700 text-white ">
+            <tr className="bg-linear-to-r from-blue-600 to-blue-700 text-white">
               <th className="text-left p-4 font-semibold">ID</th>
               <th className="text-left p-4 font-semibold">Nama</th>
               <th className="text-right p-4 font-semibold">Harga</th>
@@ -45,7 +58,9 @@ export default async function Home({ searchParams }) {
             {products.map((product, index) => (
               <tr
                 key={product.id}
-                className={`border-b transition-colors duration-200 ${index % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-gray-100`}
+                className={`border-b transition-colors duration-200 ${
+                  index % 2 === 0 ? "bg-gray-50" : "bg-white"
+                } hover:bg-gray-100`}
               >
                 <td className="p-4 text-gray-700 font-medium">{product.id}</td>
                 <td className="p-4 text-gray-700">{product.name}</td>
@@ -58,7 +73,11 @@ export default async function Home({ searchParams }) {
                 </td>
                 <td className="p-4 text-center">
                   <span
-                    className={`px-3 py-1 rounded-full text-sm font-medium ${product.stock > 0 ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700"}`}
+                    className={`px-3 py-1 rounded-full text-sm font-medium ${
+                      product.stock > 0
+                        ? "bg-green-100 text-green-800"
+                        : "bg-red-100 text-red-700"
+                    }`}
                   >
                     {product.stock}
                   </span>
@@ -80,12 +99,18 @@ export default async function Home({ searchParams }) {
             ))}
           </tbody>
         </table>
+        
+        {/* Komponen Pagination Sederhana */}
         <div className="mt-6 flex justify-center gap-2">
-          {Array.from({ length: totalPages}, (_, i) => i + 1).map((p) => (
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
             <a
-              key={p }
+              key={p}
               href={`?search=${search}&page=${p}`}
-              className={`p === currentPage ? "bg-blue-600 text-white" : "bg-white"} `}
+              className={`px-4 py-2 rounded border transition-colors ${
+                p === currentPage
+                  ? "bg-blue-600 text-white"
+                  : "bg-white text-blue-600 hover:bg-blue-100"
+              }`}
             >
               {p}
             </a>
@@ -96,12 +121,13 @@ export default async function Home({ searchParams }) {
   );
 }
 
+// Server Action untuk menghapus produk
 async function deleteProductAction(productId) {
   "use server";
 
   try {
-    const success = await deleteProduct(productId);
-    if (success) {
+    const deletedId = await deleteProduct(productId);
+    if (!deletedId) {
       throw new Error("Produk tidak ditemukan");
     }
   } catch (error) {

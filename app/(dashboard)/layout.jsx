@@ -1,21 +1,28 @@
+"use client";
+
 import Link from "next/link";
+import { handleLogout } from "@/lib/auth/action";
 
 function DashboardLayout({ children }) {
   return (
     <div className="flex flex-col min-h-screen">
       <header className="bg-blue-600 text-white p-4 shadow-md">
-        <div className="max-w-xl mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-bold">TOKO ANTEK ANTEK ASYNC</h1>
-          <nav className="space-x-4">
-            <Link href="/" className="hover:text-gray-300 font-medium">
-              Dashboard
+        <div className="max-w-5xl mx-auto flex justify-between items-center">
+          <h1 className="text-2xl font-bold">Toko Maju Jaya IT</h1>
+          <nav className="flex items-center gap-4">
+            <Link href="/" className="hover:text-blue-200 font-medium">
+              Beranda
             </Link>
-            <Link href="/products" className="hover:text-gray-300 font-medium">
-              Products
+            <Link href="/products" className="hover:text-blue-200 font-medium">
+              Product
             </Link>
-            <Link href="/logout" className="hover:text-gray-300 font-medium">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="hover:text-blue-200 text-medium font-medium"
+            >
               Logout
-            </Link>
+            </button>
           </nav>
         </div>
       </header>
